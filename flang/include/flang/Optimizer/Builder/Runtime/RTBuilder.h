@@ -264,6 +264,21 @@ getModel<void *(*)(void *, const void *, unsigned long)>() {
     return fir::LLVMPointerType::get(context, funcTy);
   };
 }
+#ifdef __MINGW32__
+template <>
+constexpr TypeBuilderFunc
+getModel<void *(*)(void *, const void *, unsigned long long)>() {
+  return [](mlir::MLIRContext *context) -> mlir::Type {
+    auto voidPtrTy =
+        fir::LLVMPointerType::get(context, mlir::IntegerType::get(context, 8));
+    auto unsignedLongLongTy =
+        mlir::IntegerType::get(context, 8 * sizeof(unsigned long long));
+    auto funcTy = mlir::FunctionType::get(
+        context, {voidPtrTy, voidPtrTy, unsignedLongLongTy}, {voidPtrTy});
+    return fir::LLVMPointerType::get(context, funcTy);
+  };
+}
+#endif
 #ifdef _MSC_VER
 template <>
 constexpr TypeBuilderFunc
